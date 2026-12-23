@@ -10,7 +10,7 @@ permissions:
 
 env:
   # SDK 1.10 (OP-XY OS 1.2.1), for opxy/divide.hpp: update deliberately when adopting another SDK revision.
-  OPEN_XY_REF: 171f75fccad5942defaf63e5ba441ad3c1f843e9
+  OPEN_XY_REF: e7097bbcaa525cb4422cd9380c1b9857d55a7843
 
 jobs:
   machines:

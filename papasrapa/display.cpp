@@ -1,5 +1,5 @@
 #include "display.h"
-#include <opxy/q31.hpp>
+#include <opxy/math/Q31.hpp>
 #include "tables.h"
 
 namespace papasrapa {
@@ -76,12 +76,12 @@ inline void amount(char* out, u32 capacity, i32 word) {
     copy(out, capacity, digits);
 }
 // A slot's value as the header rows show it: Range, Mode and Octave by name.
-inline void caption(char* out, u32 capacity, u32 slot, const opxy::draw::Input& input) {
-    const u32 word = static_cast<u32>(clamp(input.slots[slot], 0, opxy::q31::maximum));
+inline void caption(char* out, u32 capacity, u32 slot, const opxy::SynthScreenInput& input) {
+    const u32 word = static_cast<u32>(clamp(input.slots()[slot], 0, opxy::q31::maximum));
     if (slot == 1) copy(out, capacity, papasrapa_mode_labels[word >> 29]);
     else if (slot == 4) copy(out, capacity, papasrapa_range_labels[word >> 30]);
     else if (slot == 6) copy(out, capacity, papasrapa_octave_labels[word >> 30]);
-    else amount(out, capacity, input.slots[slot]);
+    else amount(out, capacity, input.slots()[slot]);
 }
 
 struct Wave {
@@ -130,34 +130,34 @@ inline void display_reset(DisplayState& state) {
 // fm and am band buttons, Rate turns the knob and blinks the LFO lamp, Octave
 // pulls the antenna out (Hi) or in (Low), and the power LED flashes on each
 // note start.
-inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame) {
-    const i32 rate = control(input.slots[0]);
-    const bool ten = input.slots[4] >= 0x40000000;
-    const u32 mode = static_cast<u32>(clamp(input.slots[1], 0, opxy::q31::maximum)) >> 29;
-    const bool low = input.slots[6] >= 0x40000000;
+inline void display(DisplayState& state, const opxy::SynthScreenInput& input, Frame& frame) {
+    const i32 rate = control(input.slots()[0]);
+    const bool ten = input.slots()[4] >= 0x40000000;
+    const u32 mode = static_cast<u32>(clamp(input.slots()[1], 0, opxy::q31::maximum)) >> 29;
+    const bool low = input.slots()[6] >= 0x40000000;
     const i32 hz = (papasrapa_rate_hz[rate >> 6] + (papasrapa_rate_hz[(rate >> 6) + 1]
         - papasrapa_rate_hz[rate >> 6]) * (rate & 63) / 64) * (ten ? 10 : 1);
-    const i32 elapsed = input.reduced_motion ? 0 : clamp(input.elapsed, 0, 102);
+    const i32 elapsed = input.reducedMotion() ? 0 : clamp(input.elapsed(), 0, 102);
 
     // The page being edited: page 2 once the first position shows an alternate.
     // A switch on the same track animates; a track change or reduced motion jumps.
-    const u32 page = input.shown[0] >= 4 ? 1 : 0;
-    if (state.page && state.initialized && state.track == input.track && state.page != page + 1 && !input.reduced_motion)
+    const u32 page = input.shown(0) >= 4 ? 1 : 0;
+    if (state.page && state.initialized && state.track == input.track().firmwareIndex() && state.page != page + 1 && !input.reducedMotion())
         state.since = 0;
     else if (state.since < settle)
-        state.since += clamp(input.elapsed, 0, settle);
-    if (input.reduced_motion || state.since > settle) state.since = settle;
+        state.since += clamp(input.elapsed(), 0, settle);
+    if (input.reducedMotion() || state.since > settle) state.since = settle;
     state.page = page + 1;
 
     // A snapshot (first frame or new track) never fabricates a note.
-    if (!state.initialized || state.track != input.track || input.reduced_motion) {
+    if (!state.initialized || state.track != input.track().firmwareIndex() || input.reducedMotion()) {
         state.flash_age = settled;
     } else {
         state.flash_age = clamp(state.flash_age + elapsed, 0, settled);
-        if (input.track < 8 && input.note_serial != state.previous_event) state.flash_age = 0;
+        if (input.track().firmwareIndex() < 8 && input.noteSerial() != state.previous_event) state.flash_age = 0;
     }
-    state.track = input.track;
-    state.previous_event = input.note_serial;
+    state.track = input.track().firmwareIndex();
+    state.previous_event = input.noteSerial();
     state.initialized = 1;
 
     // LFO: 65536 per cycle. Each new cycle shifts a held value in.
@@ -175,23 +175,23 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
     w.lfo_phase = state.lfo_phase & 0xffffu;
     w.held = state.held;
     w.frame = state.frames + 1;
-    w.divider = 1 + static_cast<u32>(control(input.slots[2]) * 16 / 1024);
+    w.divider = 1 + static_cast<u32>(control(input.slots()[2]) * 16 / 1024);
     w.fm = mode & 1u;
     w.am = (mode & 2u) != 0;
-    w.mod = control(input.slots[5]);
-    w.noise = control(input.slots[3]);
-    w.sample_hold = control(input.slots[7]);
+    w.mod = control(input.slots()[5]);
+    w.noise = control(input.slots()[3]);
+    w.sample_hold = control(input.slots()[7]);
     wave_path(frame.paths[0], w);
-    place(frame, wave, sx(window_x), sy(window_y), 2 * zoom, 0, keep);
-    place(frame, needle, sx(window_x - 112 + static_cast<i32>(w.divider - 1) * 224 / 16), sy(window_y), zoom, 0, keep);
+    place(frame, wave, sx(window_x), sy(window_y), 2 * zoom, 0, opxy::draw::Paint::keep);
+    place(frame, needle, sx(window_x - 112 + static_cast<i32>(w.divider - 1) * 224 / 16), sy(window_y), zoom, 0, opxy::draw::Paint::keep);
 
-    place(frame, fm_button, sx(238), sy(160), zoom, w.fm ? 8 : 2, fill_and_stroke);
-    place(frame, am_button, sx(238), sy(184), zoom, w.am ? 8 : 2, fill_and_stroke);
-    place(frame, pointer, sx(322), sy(172), zoom, 0, keep);
-    turn(frame, pointer, sweep(input.slots[0], 1350));
+    place(frame, fm_button, sx(238), sy(160), zoom, w.fm ? 8 : 2, opxy::draw::Paint::fill_and_stroke);
+    place(frame, am_button, sx(238), sy(184), zoom, w.am ? 8 : 2, opxy::draw::Paint::fill_and_stroke);
+    place(frame, pointer, sx(322), sy(172), zoom, 0, opxy::draw::Paint::keep);
+    turn(frame, pointer, sweep(input.slots()[0], 1350));
     const bool gate = (state.lfo_phase & 0xffffu) < 0x8000u;
-    place(frame, lfo_lamp, sx(356), sy(146), zoom, hz > blur_hz ? 5 : gate ? 8 : 2, fill_and_stroke);
-    place(frame, power_led, sx(112), sy(72), zoom, state.flash_age < 384 ? 8 : 3, fill_and_stroke);
+    place(frame, lfo_lamp, sx(356), sy(146), zoom, hz > blur_hz ? 5 : gate ? 8 : 2, opxy::draw::Paint::fill_and_stroke);
+    place(frame, power_led, sx(112), sy(72), zoom, state.flash_age < 384 ? 8 : 3, opxy::draw::Paint::fill_and_stroke);
 
     // The antenna leans 45 degrees to the right; with Mod it sways a little
     // with the LFO. Low pulls the top two segments in.
@@ -199,14 +199,14 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
     for (u32 s = 0; s < segments; ++s) {
         if (low && s >= 2) { hide(frame, antenna + s); continue; }
         const i32 along = static_cast<i32>(s) * segment_length;
-        place(frame, antenna + s, sx(pivot_x) + along * lean.sin * zoom / unit, sy(pivot_y) - along * lean.cos * zoom / unit, zoom, 0, keep);
+        place(frame, antenna + s, sx(pivot_x) + along * lean.sin * zoom / unit, sy(pivot_y) - along * lean.cos * zoom / unit, zoom, 0, opxy::draw::Paint::keep);
         turn(frame, antenna + s, lean);
     }
 
     // The stock header's values too: covered on the device, shown by previews
     // that draw the stock header over the artwork.
     for (u32 i = 0; i < opxy::page_controls; ++i) {
-        const u32 slot = input.shown[i] < opxy::parameter_slots ? input.shown[i] : i;
+        const u32 slot = input.shown(i) < opxy::parameter_slots ? input.shown(i) : i;
         caption(frame.header[i], sizeof(frame.header[i]), slot, input);
     }
 
@@ -217,7 +217,7 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
     const u32 other = 1 - page, bright = left > (1u << 15) ? other : page;
     const i32 edited = edited_top[page], was = grey_top[page], grey = grey_top[other], from = edited_top[other];
     for (u32 i = 0; i < bar_steps; ++i)
-        place(frame, bar + i, static_cast<i32>(i) * bar_step, between(edited, from, left), unit, 0, keep);
+        place(frame, bar + i, static_cast<i32>(i) * bar_step, between(edited, from, left), unit, 0, opxy::draw::Paint::keep);
     for (u32 row = 0; row < 2; ++row) {
         const bool growing = row == page;
         const i32 ty = growing ? between(edited + title_y, was + grey_y, left) : between(grey + grey_y, from + title_y, left);

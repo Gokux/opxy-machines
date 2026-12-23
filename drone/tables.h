@@ -1,6 +1,6 @@
 // Sound lookup tables: an interpolated sine, filter cutoffs and LFO rates.
 #pragma once
-#include <opxy/types.hpp>
+#include <opxy/core/Types.hpp>
 static const opxy::i32 DRONE_SMOOTH = 6078353;       // per-sample control smoothing, about 0.0028 in Q31
 static const opxy::i32 DRONE_SPREAD = 31235869;      // 2^(25/1200) - 1 in Q31: full Spread detunes by 25 cents
 static const opxy::i32 DRONE_Q_HALF = 1503238554;    // 0.7 in Q31: half the filter damping at zero Reso

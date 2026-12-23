@@ -1,6 +1,6 @@
 // Sound lookup tables. Generated numbers; chords.h holds the voicings.
 #pragma once
-#include <opxy/types.hpp>
+#include <opxy/core/Types.hpp>
 static const opxy::i32 SOLAR_JUMP = 1557444336;  // reset step of the curve below, as a fraction of 2
 // Negistor charge curve 1 - e^(-2.5 t) over one period, DC removed, -1..0.45, Q15.
 static const opxy::i16 solar_charge[257] = {

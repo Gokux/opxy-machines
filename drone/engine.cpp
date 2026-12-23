@@ -1,6 +1,6 @@
 #include "core.h"
-#include <opxy/divide.hpp>
-#include <opxy/q31.hpp>
+#include <opxy/math/Divide.hpp>
+#include <opxy/math/Q31.hpp>
 #include "tables.h"
 
 namespace drone {

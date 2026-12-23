@@ -1,5 +1,5 @@
 #include "display.h"
-#include <opxy/q31.hpp>
+#include <opxy/math/Q31.hpp>
 #include "chords.h"
 
 namespace solar {
@@ -61,8 +61,8 @@ inline i32 between(i32 end, i32 start, u32 left) { return end + ((start - end) *
 
 // A slot's value as the header shows it: Chord and Mute by name, the
 // continuous controls 0 to 100.
-inline void caption(char* out, u32 capacity, u32 slot, const opxy::draw::Input& input) {
-    const u32 word = static_cast<u32>(clamp(input.slots[slot], 0, opxy::q31::maximum));
+inline void caption(char* out, u32 capacity, u32 slot, const opxy::SynthScreenInput& input) {
+    const u32 word = static_cast<u32>(clamp(input.slots()[slot], 0, opxy::q31::maximum));
     if (slot == 0 || slot == 3) {
         copy(out, capacity, slot == 0 ? solar_chord_labels[word >> 28] : solar_mute_labels[word >> 28]);
         return;
@@ -117,25 +117,25 @@ inline void display_reset(DisplayState& state) {
 // half the station shivers with the cross-FM. Drift rocks it slowly. Mod
 // thickens the radiation noise over the picture and ripples the corona;
 // Flicker makes the sun, the corona and the noise pulse.
-inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame) {
-    const i32* chord = solar_chords[static_cast<u32>(clamp(input.slots[0], 0, opxy::q31::maximum)) >> 28];
-    const i32 volt = control(input.slots[1]);
-    const i32 mod = control(input.slots[2]);
-    const u32 mute = solar_mutes[static_cast<u32>(clamp(input.slots[3], 0, opxy::q31::maximum)) >> 28];
-    const i32 drift = control(input.slots[4]);
-    const i32 f = control(input.slots[5]);
+inline void display(DisplayState& state, const opxy::SynthScreenInput& input, Frame& frame) {
+    const i32* chord = solar_chords[static_cast<u32>(clamp(input.slots()[0], 0, opxy::q31::maximum)) >> 28];
+    const i32 volt = control(input.slots()[1]);
+    const i32 mod = control(input.slots()[2]);
+    const u32 mute = solar_mutes[static_cast<u32>(clamp(input.slots()[3], 0, opxy::q31::maximum)) >> 28];
+    const i32 drift = control(input.slots()[4]);
+    const i32 f = control(input.slots()[5]);
     const i32 hz = flicker_hz[f >> 6] + (flicker_hz[(f >> 6) + 1] - flicker_hz[f >> 6]) * (f & 63) / 64;
-    const i32 elapsed = input.reduced_motion ? 0 : clamp(input.elapsed, 0, 102);
+    const i32 elapsed = input.reducedMotion() ? 0 : clamp(input.elapsed(), 0, 102);
 
     // A snapshot (first frame or new track) never fabricates a note.
-    if (!state.initialized || state.track != input.track || input.reduced_motion) {
+    if (!state.initialized || state.track != input.track().firmwareIndex() || input.reducedMotion()) {
         state.flash_age = settled;
     } else {
         state.flash_age = clamp(state.flash_age + elapsed, 0, settled);
-        if (input.track < 8 && input.note_serial != state.previous_event) state.flash_age = 0;
+        if (input.track().firmwareIndex() < 8 && input.noteSerial() != state.previous_event) state.flash_age = 0;
     }
-    state.track = input.track;
-    state.previous_event = input.note_serial;
+    state.track = input.track().firmwareIndex();
+    state.previous_event = input.noteSerial();
     state.initialized = 1;
 
     // The light: a new random level each Flicker cycle, followed at that rate.
@@ -147,13 +147,13 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
         state.light_target = static_cast<i32>(state.seed >> 22) - 512;
     }
     state.light += (state.light_target - state.light) * clamp(elapsed * hz / 160, 0, 1024) / 1024;
-    if (input.reduced_motion) state.light = 0;
+    if (input.reducedMotion()) state.light = 0;
     const i32 glow = mod ? (state.light + 512) * mod / 1024 : 0;   // 0..1024
 
     // The sun and its corona, rippling deeper in the brighter light.
     corona_path(frame.paths[0], (state.phase >> 14) % 360, static_cast<u32>(glow >> 7));
-    place(frame, corona, sun_x * unit, sun_y * unit, unit, glow > 512 ? 6 : 5, stroke);
-    place(frame, sun, sun_x * unit, sun_y * unit, unit, 8, fill_and_stroke);
+    place(frame, corona, sun_x * unit, sun_y * unit, unit, glow > 512 ? 6 : 5, opxy::draw::Paint::stroke);
+    place(frame, sun, sun_x * unit, sun_y * unit, unit, 8, opxy::draw::Paint::fill_and_stroke);
 
     // Volt lowers the orbit 30 pixels over its first half; past half the
     // station shivers up to a pixel and a half. Drift rocks it up to 4
@@ -167,14 +167,14 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
     station.y = (100 + (volt < 512 ? volt : 512) * 30 / 512) * unit - shiver * 32;
     station.turn = rotation(rock + shiver / 16);
 
-    station.put(frame, truss, 0, 0, 0, keep);
-    station.put(frame, lattice, 0, 0, 0, keep);
-    for (u32 w = 0; w < 5; ++w) station.put(frame, masts + w, wing_x[w], 0, 0, keep);
-    station.put(frame, core, 0, 0, 0, keep);
-    station.put(frame, modules, -21, 0, 0, keep);
-    station.put(frame, modules + 1, 21, 0, 0, keep);
-    station.put(frame, radiators, -116, 0, 0, keep);
-    station.put(frame, radiators + 1, 116, 0, 0, keep);
+    station.put(frame, truss, 0, 0, 0, opxy::draw::Paint::keep);
+    station.put(frame, lattice, 0, 0, 0, opxy::draw::Paint::keep);
+    for (u32 w = 0; w < 5; ++w) station.put(frame, masts + w, wing_x[w], 0, 0, opxy::draw::Paint::keep);
+    station.put(frame, core, 0, 0, 0, opxy::draw::Paint::keep);
+    station.put(frame, modules, -21, 0, 0, opxy::draw::Paint::keep);
+    station.put(frame, modules + 1, 21, 0, 0, opxy::draw::Paint::keep);
+    station.put(frame, radiators, -116, 0, 0, opxy::draw::Paint::keep);
+    station.put(frame, radiators + 1, 116, 0, 0, opxy::draw::Paint::keep);
     const bool flash = state.flash_age < 384;
     for (u32 w = 0; w < 5; ++w) {
         const u32 lit = 1 + static_cast<u32>((chord[w] + 24) * 3 / 48);   // 1..4 cells each side
@@ -183,7 +183,7 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
             for (u32 l = 0; l < levels; ++l) {
                 const u32 shade = !on ? 1 : l < lit ? (flash ? 8 : 7) : 3;
                 const i32 dy = (11 + static_cast<i32>(l) * 8) * (side ? 1 : -1);
-                station.put(frame, cells + w * 8 + side * levels + l, wing_x[w], dy, shade, fill_and_stroke);
+                station.put(frame, cells + w * 8 + side * levels + l, wing_x[w], dy, shade, opxy::draw::Paint::fill_and_stroke);
             }
         }
     }
@@ -191,7 +191,7 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
     // Radiation noise: speckles over the whole picture, like a camera sensor
     // in a radiation field. Mod sets how many, the light how many of those
     // and how bright; new ones every frame.
-    const u32 hits = input.reduced_motion ? 0 : static_cast<u32>(mod * (768 + state.light / 2) / 1024 * 32 / 1024);
+    const u32 hits = input.reducedMotion() ? 0 : static_cast<u32>(mod * (768 + state.light / 2) / 1024 * 32 / 1024);
     u32 seed = state.phase * 2654435761u + 1;
     for (u32 k = 0; k < speckle_count; ++k) {
         seed = seed * 1664525u + 1013904223u;
@@ -199,20 +199,20 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
         const i32 x = static_cast<i32>((seed >> 8 & 0xffffu) * 480 >> 16);
         const i32 y = 40 + static_cast<i32>((seed >> 24) * 178 >> 8);   // below the header's rows
         const u32 shade = (seed & 7u) == 0 && glow > 384 ? 8 : 3 + (seed >> 3 & 3u);
-        place(frame, speckles + k, x * unit, y * unit, unit, shade, fill_and_stroke);
+        place(frame, speckles + k, x * unit, y * unit, unit, shade, opxy::draw::Paint::fill_and_stroke);
     }
 
     // The page being edited: page 2 once Chord's position shows Drift. A
     // switch on the same track starts the rows moving; a new track, the first
     // frame or reduced motion shows the end at once.
-    const u32 page = input.shown[0] >= 4 ? 1 : 0;
-    if (state.page && state.page_track == input.track && state.page != page + 1 && !input.reduced_motion)
+    const u32 page = input.shown(0) >= 4 ? 1 : 0;
+    if (state.page && state.page_track == input.track().firmwareIndex() && state.page != page + 1 && !input.reducedMotion())
         state.since = 0;
     else if (state.since < page_settle)
-        state.since += clamp(input.elapsed, 0, page_settle);
-    if (input.reduced_motion || state.since > page_settle) state.since = page_settle;
+        state.since += clamp(input.elapsed(), 0, page_settle);
+    if (input.reducedMotion() || state.since > page_settle) state.since = page_settle;
     state.page = page + 1;
-    state.page_track = input.track;
+    state.page_track = input.track().firmwareIndex();
     const u32 left = state.since >= page_settle ? 0 : halving(static_cast<u32>(state.since) * octaves_per_q10);
     // The edited page's row grows from grey and the other's shrinks, each in
     // place, and the bar moves between them. The bright text draws the row the
@@ -220,11 +220,11 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
     const u32 other = 1 - page, bright = left > (1u << 15) ? other : page;
     const i32 edited = edited_top[page], was = grey_top[page], grey = grey_top[other], from = edited_top[other];
     for (u32 i = 0; i < bar_steps; ++i)
-        place(frame, bar + i, static_cast<i32>(i) * bar_step, between(edited, from, left), unit, 0, keep);
+        place(frame, bar + i, static_cast<i32>(i) * bar_step, between(edited, from, left), unit, 0, opxy::draw::Paint::keep);
     // The stock header's values too: covered on the device, shown by previews
     // that draw the stock header over the artwork.
     for (u32 i = 0; i < opxy::page_controls; ++i) {
-        const u32 slot = input.shown[i] < 6 ? input.shown[i] : i;
+        const u32 slot = input.shown(i) < 6 ? input.shown(i) : i;
         caption(frame.header[i], sizeof(frame.header[i]), slot, input);
     }
     for (u32 row = 0; row < 2; ++row) {

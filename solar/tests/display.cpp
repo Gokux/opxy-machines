@@ -24,7 +24,7 @@ int main() {
                 input.shown[position] = static_cast<opxy::u8>(page && position % 2 == 0 ? 4 + position / 2 : position);
                 input.parameters[position] = input.slots[input.shown[position]];
             }
-            display(state, input, frame);
+            display(state, opxy::SynthScreenInput{input, false, {}, {}, {}}, frame);
             if (!opxy::draw::valid(frame)) return 1;
         }
     }
@@ -39,7 +39,7 @@ int main() {
         input.slots[0] = input.slots[3] = word;
         input.slots[4] = 0x7fffffff;
         for (opxy::u32 position = 0; position < opxy::page_controls; ++position) input.shown[position] = static_cast<opxy::u8>(position);
-        display(state, input, frame);
+        display(state, opxy::SynthScreenInput{input, false, {}, {}, {}}, frame);
         if (std::strcmp(frame.header[0], solar_chord_labels[choice]) || std::strcmp(frame.header[3], solar_mute_labels[choice]) ||
             std::strcmp(frame.header[1], "0") || std::strcmp(frame.header[2], "0")) return 2;
         // Page 1 is bright on top, page 2 grey under it.
@@ -49,7 +49,7 @@ int main() {
         input.shown[0] = 4;   // Drift, the first position's alternate: page 2
         input.shown[2] = 5;
         input.reduced_motion = 1;
-        display(state, input, frame);
+        display(state, opxy::SynthScreenInput{input, false, {}, {}, {}}, frame);
         if (std::strcmp(frame.header[0], "100") || std::strcmp(frame.header[3], solar_mute_labels[choice])) return 4;
         // Page 2 is now bright, moved into the bar; page 1 grey on top.
         if (std::strcmp(frame.texts[0].chars, "drift") || std::strcmp(frame.texts[2].chars, "flicker") ||

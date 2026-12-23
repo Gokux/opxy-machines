@@ -1,28 +1,272 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "papasrapa",
   "name": "Papa Srapa",
   "press": "page",
   "parameters": [
-    {"id":"rate","label":"Rate","default":0.35,"mapping":{"kind":"exponential","minimum":0.1,"maximum":20},"display":"percent"},
-    {"id":"mode","label":"Mode","default":0.125,"mapping":{"kind":"enum","labels":["Drone","FM","AM","Both"]},"display":"enum"},
-    {"id":"divider","label":"Divider","default":0,"mapping":{"kind":"linear","minimum":0,"maximum":1},"display":"percent"},
-    {"id":"noise","label":"Noise","default":0.1,"mapping":{"kind":"linear","minimum":0,"maximum":1},"display":"percent"},
-    {"id":"range","label":"Range","control":0,"default":0.25,"mapping":{"kind":"enum","labels":["x1","x10"]},"display":"enum"},
-    {"id":"mod","label":"Mod","control":1,"default":0.3,"mapping":{"kind":"linear","minimum":0,"maximum":1},"display":"percent"},
-    {"id":"octave","label":"Octave","control":2,"default":0.25,"mapping":{"kind":"enum","labels":["Hi","Low"]},"display":"enum"},
-    {"id":"sh","label":"S H","control":3,"default":0,"mapping":{"kind":"linear","minimum":0,"maximum":1},"display":"percent"}
+    {
+      "id": "rate",
+      "label": "Rate",
+      "default": 0.35,
+      "mapping": {
+        "kind": "exponential",
+        "minimum": 0.1,
+        "maximum": 20
+      },
+      "slot": 0,
+      "unit": "none",
+      "caption": "stock00to99"
+    },
+    {
+      "id": "mode",
+      "label": "Mode",
+      "default": 0.125,
+      "mapping": {
+        "kind": "enum",
+        "labels": [
+          {
+            "id": "drone",
+            "label": "Drone"
+          },
+          {
+            "id": "fm",
+            "label": "FM"
+          },
+          {
+            "id": "am",
+            "label": "AM"
+          },
+          {
+            "id": "both",
+            "label": "Both"
+          }
+        ]
+      },
+      "slot": 1,
+      "unit": "none",
+      "caption": "enumLabel"
+    },
+    {
+      "id": "divider",
+      "label": "Divider",
+      "default": 0,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "slot": 2,
+      "unit": "none",
+      "caption": "stock00to99"
+    },
+    {
+      "id": "noise",
+      "label": "Noise",
+      "default": 0.1,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "slot": 3,
+      "unit": "none",
+      "caption": "stock00to99"
+    },
+    {
+      "id": "range",
+      "label": "Range",
+      "control": 0,
+      "default": 0.25,
+      "mapping": {
+        "kind": "enum",
+        "labels": [
+          {
+            "id": "x1",
+            "label": "x1"
+          },
+          {
+            "id": "x10",
+            "label": "x10"
+          }
+        ]
+      },
+      "slot": 4,
+      "unit": "none",
+      "caption": "enumLabel"
+    },
+    {
+      "id": "mod",
+      "label": "Mod",
+      "control": 1,
+      "default": 0.3,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "slot": 5,
+      "unit": "none",
+      "caption": "stock00to99"
+    },
+    {
+      "id": "octave",
+      "label": "Octave",
+      "control": 2,
+      "default": 0.25,
+      "mapping": {
+        "kind": "enum",
+        "labels": [
+          {
+            "id": "hi",
+            "label": "Hi"
+          },
+          {
+            "id": "low",
+            "label": "Low"
+          }
+        ]
+      },
+      "slot": 6,
+      "unit": "none",
+      "caption": "enumLabel"
+    },
+    {
+      "id": "sh",
+      "label": "S H",
+      "control": 3,
+      "default": 0,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "slot": 7,
+      "unit": "none",
+      "caption": "stock00to99"
+    }
   ],
   "presets": {
-    "Siren":{"rate":0.35,"mod":0.55,"divider":0,"noise":0,"range":0.25,"mode":0.375,"octave":0.25,"sh":0},
-    "Bird":{"rate":0.85,"mod":0.8,"divider":0,"noise":0.05,"range":0.25,"mode":0.375,"octave":0.25,"sh":0.3},
-    "Monster":{"rate":0.55,"mod":0.6,"divider":0.4,"noise":0.15,"range":0.75,"mode":0.875,"octave":0.75,"sh":0.5},
-    "Volley":{"rate":0.7,"mod":1,"divider":0.2,"noise":0.9,"range":0.25,"mode":0.625,"octave":0.75,"sh":0},
-    "Surf":{"rate":0.1,"mod":0.6,"divider":1,"noise":1,"range":0.25,"mode":0.625,"octave":0.75,"sh":0}
+    "Siren": {
+      "rate": 0.35,
+      "mod": 0.55,
+      "divider": 0,
+      "noise": 0,
+      "range": 0.25,
+      "mode": 0.375,
+      "octave": 0.25,
+      "sh": 0
+    },
+    "Bird": {
+      "rate": 0.85,
+      "mod": 0.8,
+      "divider": 0,
+      "noise": 0.05,
+      "range": 0.25,
+      "mode": 0.375,
+      "octave": 0.25,
+      "sh": 0.3
+    },
+    "Monster": {
+      "rate": 0.55,
+      "mod": 0.6,
+      "divider": 0.4,
+      "noise": 0.15,
+      "range": 0.75,
+      "mode": 0.875,
+      "octave": 0.75,
+      "sh": 0.5
+    },
+    "Volley": {
+      "rate": 0.7,
+      "mod": 1,
+      "divider": 0.2,
+      "noise": 0.9,
+      "range": 0.25,
+      "mode": 0.625,
+      "octave": 0.75,
+      "sh": 0
+    },
+    "Surf": {
+      "rate": 0.1,
+      "mod": 0.6,
+      "divider": 1,
+      "noise": 1,
+      "range": 0.25,
+      "mode": 0.625,
+      "octave": 0.75,
+      "sh": 0
+    }
   },
   "resources": {
-    "voiceBytes":28,"voiceAlignment":4,"voiceCapacity":256,"sharedBytes":0,
-    "outputPeakQ31":536870912,
-    "display":{"stateBytes":44,"stateAlignment":4,"paths":1,"points":64,"nodes":19,"texts":16,"palette":9}
+    "voiceBytes": 28,
+    "voiceAlignment": 4,
+    "voiceCapacity": 256,
+    "sharedBytes": 0,
+    "outputPeakQ31": 536870912,
+    "display": {
+      "stateBytes": 44,
+      "stateAlignment": 4,
+      "paths": 1,
+      "points": 64,
+      "nodes": 19,
+      "texts": 16,
+      "palette": 9
+    }
+  },
+  "savedOrder": {
+    "parameters": [
+      [
+        "rate",
+        false,
+        []
+      ],
+      [
+        "mode",
+        false,
+        [
+          "drone",
+          "fm",
+          "am",
+          "both"
+        ]
+      ],
+      [
+        "divider",
+        false,
+        []
+      ],
+      [
+        "noise",
+        false,
+        []
+      ],
+      [
+        "range",
+        false,
+        [
+          "x1",
+          "x10"
+        ]
+      ],
+      [
+        "mod",
+        false,
+        []
+      ],
+      [
+        "octave",
+        false,
+        [
+          "hi",
+          "low"
+        ]
+      ],
+      [
+        "sh",
+        false,
+        []
+      ]
+    ],
+    "shift": []
   }
 }

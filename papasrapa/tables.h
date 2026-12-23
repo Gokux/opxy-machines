@@ -1,6 +1,6 @@
 // Sound lookup tables, shared by engine.cpp and display.cpp.
 #pragma once
-#include <opxy/types.hpp>
+#include <opxy/core/Types.hpp>
 // Rate 0..1 in 16 steps: LFO phase increment per sample, 0.1 Hz * 200^rate
 // (0.1..20 Hz; the x10 range multiplies it).
 static const opxy::i32 papasrapa_rate[17] = {

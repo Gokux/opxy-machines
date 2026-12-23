@@ -1,7 +1,7 @@
 // Voicings and mute patterns, shared by engine.cpp and display.cpp. Row order
 // follows the Chord and Mute labels in definition.json.
 #pragma once
-#include <opxy/types.hpp>
+#include <opxy/core/Types.hpp>
 // Five oscillators as on the Solar's drone voices: two low, one middle and two
 // high. Semitones from the played note.
 static const opxy::i32 solar_chords[8][5] = {

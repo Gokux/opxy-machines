@@ -1,12 +1,8 @@
 {
   "schema": 1,
-  "sdk": "1.4",
+  "sdk": "^2.0",
   "kind": "synth",
   "description": "Five free-running negistor saws per voice after the Elta Solar drone voices, with light modulation and cross-FM.",
-  "identity": {
-    "engine": 5,
-    "page": 85
-  },
   "presets": "presets",
   "presetDefaults": {
     "amp": {

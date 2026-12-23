@@ -23,7 +23,7 @@ int main() {
                 input.shown[position] = shown[page][position];
                 input.parameters[position] = input.slots[shown[page][position]];
             }
-            display(state, input, frame);
+            display(state, opxy::SynthScreenInput{input, false, {}, {}, {}}, frame);
             if (!opxy::draw::valid(frame)) return 1;
         }
     }
@@ -36,7 +36,7 @@ int main() {
     for (opxy::u32 position = 0; position < opxy::page_controls; ++position) input.shown[position] = shown[1][position];
     for (opxy::u32 step = 0; step < 4; ++step) {
         input.elapsed = 102;
-        display(state, input, frame);
+        display(state, opxy::SynthScreenInput{input, false, {}, {}, {}}, frame);
     }
     if (frame.nodes[bar].y != 18 * opxy::draw::unit) return 2;
     if (strcmp(frame.texts[titles].chars, "spread") || strcmp(frame.texts[titles + 1].chars, "reso")) return 3;

@@ -1,5 +1,5 @@
 #include "display.h"
-#include <opxy/q31.hpp>
+#include <opxy/math/Q31.hpp>
 #include "tables.h"
 
 namespace drone {
@@ -73,14 +73,14 @@ inline void amount(char* out, u32 capacity, i32 value) {
 
 // Both pages of the header, and the stock header's values too: covered on the
 // device, shown by previews that draw the stock header over the artwork.
-inline void draw_header(DisplayState& state, const opxy::draw::Input& input, Frame& frame) {
+inline void draw_header(DisplayState& state, const opxy::SynthScreenInput& input, Frame& frame) {
     // The page being edited: page 2 once the second position shows its alternate.
-    const u32 page = input.shown[1] >= 4 ? 1 : 0;
-    if (state.page && state.track == input.track && state.page != page + 1 && !input.reduced_motion)
+    const u32 page = input.shown(1) >= 4 ? 1 : 0;
+    if (state.page && state.track == input.track().firmwareIndex() && state.page != page + 1 && !input.reducedMotion())
         state.since = 0;
     else if (state.since < page_settle)
-        state.since += clamp(input.elapsed, 0, page_settle);
-    if (input.reduced_motion || state.since > page_settle) state.since = page_settle;
+        state.since += clamp(input.elapsed(), 0, page_settle);
+    if (input.reducedMotion() || state.since > page_settle) state.since = page_settle;
     state.page = page + 1;
     const u32 left = state.since >= page_settle ? 0 : halving(static_cast<u32>(state.since) * octaves_per_q10);
     // The edited page's row grows from grey and the other's shrinks, each in
@@ -89,10 +89,10 @@ inline void draw_header(DisplayState& state, const opxy::draw::Input& input, Fra
     const u32 other = 1 - page, bright = left > (1u << 15) ? other : page;
     const i32 edited = edited_top[page], was = grey_top[page], grey = grey_top[other], from = edited_top[other];
     for (u32 i = 0; i < 8; ++i)
-        place(frame, bar + i, static_cast<i32>(i) * bar_step, between(edited, from, left), unit, 0, keep);
+        place(frame, bar + i, static_cast<i32>(i) * bar_step, between(edited, from, left), unit, 0, opxy::draw::Paint::keep);
     for (u32 i = 0; i < 4; ++i) {
-        const u32 slot = input.shown[i] < 7 ? input.shown[i] : i;
-        amount(frame.header[i], sizeof(frame.header[i]), input.slots[slot]);
+        const u32 slot = input.shown(i) < 7 ? input.shown(i) : i;
+        amount(frame.header[i], sizeof(frame.header[i]), input.slots()[slot]);
     }
     for (u32 row = 0; row < 2; ++row) {
         const bool growing = row == page;
@@ -105,7 +105,7 @@ inline void draw_header(DisplayState& state, const opxy::draw::Input& input, Fra
         for (u32 i = 0; i < 4; ++i) {
             const u32 slot = pages[row][i];
             char value[header_capacity];
-            amount(value, sizeof(value), input.slots[slot]);
+            amount(value, sizeof(value), input.slots()[slot]);
             text(frame, t + i, static_cast<i32>(i) * column + title_x, ty, unit, names[slot]);
             text(frame, v + i, static_cast<i32>(i) * column + value_x, vy, scale, value);
         }
@@ -148,23 +148,23 @@ inline void display_reset(DisplayState& state) {
 // Only screen work. Tone spins the rotors faster, Spread pulls them out of
 // step, Motion sets the hover, Sub weighs the drone down towards its shadow,
 // and the LED flashes on each note start.
-inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame) {
-    const i32 spread = clamp(input.slots[0], 0, opxy::q31::maximum) >> 21;   // Q10
-    const i32 tone = clamp(input.slots[1], 0, opxy::q31::maximum) >> 21;
-    const i32 motion = clamp(input.slots[2], 0, opxy::q31::maximum) >> 21;
-    const i32 sub = clamp(input.slots[3], 0, opxy::q31::maximum) >> 21;
-    const i32 elapsed = input.reduced_motion ? 0 : clamp(input.elapsed, 0, 102);
+inline void display(DisplayState& state, const opxy::SynthScreenInput& input, Frame& frame) {
+    const i32 spread = clamp(input.slots()[0], 0, opxy::q31::maximum) >> 21;   // Q10
+    const i32 tone = clamp(input.slots()[1], 0, opxy::q31::maximum) >> 21;
+    const i32 motion = clamp(input.slots()[2], 0, opxy::q31::maximum) >> 21;
+    const i32 sub = clamp(input.slots()[3], 0, opxy::q31::maximum) >> 21;
+    const i32 elapsed = input.reducedMotion() ? 0 : clamp(input.elapsed(), 0, 102);
     draw_header(state, input, frame);
 
     // A snapshot (first frame or new track) never fabricates a note.
-    if (!state.initialized || state.track != input.track || input.reduced_motion) {
+    if (!state.initialized || state.track != input.track().firmwareIndex() || input.reducedMotion()) {
         state.led_age = settled;
     } else {
         state.led_age = clamp(state.led_age + elapsed, 0, settled);
-        if (input.track < 8 && input.note_serial != state.previous_event) state.led_age = 0;
+        if (input.track().firmwareIndex() < 8 && input.noteSerial() != state.previous_event) state.led_age = 0;
     }
-    state.track = input.track;
-    state.previous_event = input.note_serial;
+    state.track = input.track().firmwareIndex();
+    state.previous_event = input.noteSerial();
     state.initialized = 1;
 
     // 0.5..4 turns per second; diagonal rotors share a direction, as on a quadcopter.
@@ -190,19 +190,19 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
     for (u32 k = 0; k < 4; ++k) {
         const i32 ox = sides_x[k] * rotor_x * scale, oy = sides_y[k] * rotor_y * scale;
         blade(frame.paths[k], (state.spin[k] >> 8) & 255, scale);
-        place(frame, blades + k, cx + ox, cy + oy, unit, 7 + static_cast<u32>(tone >> 9), stroke);
-        place(frame, rings + k, cx + ox, cy + oy, scale, 2 + static_cast<u32>(tone >> 9), stroke);
-        place(frame, hubs + k, cx + ox, cy + oy, scale, 0, keep);
-        place(frame, shadows + k, sx + ox, sy + oy, scale, 0, keep);
+        place(frame, blades + k, cx + ox, cy + oy, unit, 7 + static_cast<u32>(tone >> 9), opxy::draw::Paint::stroke);
+        place(frame, rings + k, cx + ox, cy + oy, scale, 2 + static_cast<u32>(tone >> 9), opxy::draw::Paint::stroke);
+        place(frame, hubs + k, cx + ox, cy + oy, scale, 0, opxy::draw::Paint::keep);
+        place(frame, shadows + k, sx + ox, sy + oy, scale, 0, opxy::draw::Paint::keep);
     }
     for (u32 n = 0; n < 2; ++n) {
-        place(frame, arms + n, cx, cy, scale, 0, keep);
-        place(frame, shadows + 4 + n, sx, sy, scale, 0, keep);
+        place(frame, arms + n, cx, cy, scale, 0, opxy::draw::Paint::keep);
+        place(frame, shadows + 4 + n, sx, sy, scale, 0, opxy::draw::Paint::keep);
     }
-    place(frame, shadows + 6, sx, sy, scale, 0, keep);
-    place(frame, body, cx, cy, scale, 0, keep);
-    place(frame, plate, cx, cy, scale, 0, keep);
+    place(frame, shadows + 6, sx, sy, scale, 0, opxy::draw::Paint::keep);
+    place(frame, body, cx, cy, scale, 0, opxy::draw::Paint::keep);
+    place(frame, plate, cx, cy, scale, 0, opxy::draw::Paint::keep);
     const u32 glow = state.led_age < 512 ? lightest - static_cast<u32>(state.led_age * 5 / 512) : 3;
-    place(frame, led, cx, cy + 7 * scale, scale, glow, fill_and_stroke);
+    place(frame, led, cx, cy + 7 * scale, scale, glow, opxy::draw::Paint::fill_and_stroke);
 }
 }
