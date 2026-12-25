@@ -59,7 +59,7 @@ python sdk.py test --machine local/opxy-machines/drone
 | [core.h](core.h), [engine.cpp](engine.cpp) | Voice state, lifecycle and sound |
 | [tables.h](tables.h) | Sine, cutoff and LFO-rate tables |
 | [display.h](display.h), [display.cpp](display.cpp), [panel.svg.fragment](panel.svg.fragment) | Quadcopter screen and the two-page header |
-| [machine.json](machine.json) | SDK version, kind, preferred identity (engine 36, page 84) and a long default amp release |
+| [machine.json](machine.json) | SDK version, kind and a long default amp release |
 
 A voice is 60 bytes; the definition allows 256 voices. The audio loop uses
 Q15 samples, Q17 filter state, Q14 filter coefficients and Q23 smoothed

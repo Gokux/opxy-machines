@@ -9,7 +9,7 @@ Three drone synth machines for the OP-XY, written for the
 | [Solar](solar/README.md) | Five free-running negistor saws per voice, light modulation and cross-FM, after the drone voices of the Elta Music Solar 42N | A space station in the sun |
 | [Papa Srapa](papasrapa/README.md) | Two Schmitt-trigger oscillators: sirens, birds, monsters, volleys and surf, after the Solar's Papa Srapa voices | A transistor radio |
 
-All three target Open-XY SDK 1.3 on OP-XY OS 1.2.1, with fixed-point C++ and greyscale
+All three target Open-XY SDK 2 on OP-XY OS 1.2.1, with fixed-point C++ and greyscale
 artwork in the stock screens' style. Each folder's README lists its controls,
 presets and mappings.
 
@@ -87,17 +87,13 @@ Replace `<private>` with a folder outside every checkout, for example
 folder for every build. Firmware, stock content and firmware-containing
 packages must stay outside checkouts, including ignored `local/` folders.
 
-The manifests request Drone engine 36 / page 84, Solar 5 / 85 and Papa Srapa
-8 / 86. Drone asked for engine 1 before OS 1.2.1, where Ring Mod's fixed
-effect 1 now holds that number too. A build gives a new machine its request
-when free, else numbers above 33; the package's `layout.json` records the
-actual assignments. Preserve a
-previous build's assignments with
-`--layout <previous-package>/layout.json`, since projects store those numbers.
+The machines ask for no engine or page numbers: each build assigns them, and
+the package's `layout.json` records them. Keep the numbers of the firmware on
+your OP-XY with `--layout <its-package>/layout.json`, since projects store them.
 Each machine ships its presets in `presets/`, which `machine.json` names:
 `default.json`, its device starting sound, and one file per named patch. The
-Open-XY builder installs them as `content/presets/<id>/<name>.json`;
-`sdk.py build` packages leave them out, so copy the folder there yourself.
+Open-XY builder and `sdk.py build` packages install them as
+`content/presets/<id>/<name>.json`.
 
 Solar's Chord/Mute and Papa Srapa's Range/Mode/Octave show their choice names
 in the device header: each display writes them with `opxy::draw::header`

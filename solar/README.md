@@ -66,7 +66,7 @@ python sdk.py test --machine local/opxy-machines/solar
 | [chords.h](chords.h) | Voicings and mute patterns, shared by sound and screen |
 | [tables.h](tables.h) | Negistor curve, semitone, Volt and Flicker tables |
 | [display.h](display.h), [display.cpp](display.cpp), [panel.svg.fragment](panel.svg.fragment) | Space station screen and both header pages |
-| [machine.json](machine.json) | SDK version, kind, preferred identity (engine 5, page 85) and a long default amp release |
+| [machine.json](machine.json) | SDK version, kind and a long default amp release |
 
 A voice is 144 bytes; the definition allows 256 voices. Samples and
 cross-modulation use Q15, gains and FM ramps use Q23, and oscillator phases
