@@ -1,0 +1,1 @@
+Instrument > Shift + M1. Hold a note and choose a Chord. Adjust Volt and Mod to change how the voices interact. Try Drift and Flicker on a long chord. Check Mute if a voice is silent.
